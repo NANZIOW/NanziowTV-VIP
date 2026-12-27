@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import base64
+import json
 import sys
 from urllib.parse import parse_qs, urlencode
 
@@ -8,6 +10,7 @@ import xbmcplugin
 import xbmcaddon
 
 from resources.lib.nanziow.core import get_directory_items, get_legacy_catalog_items, valid_http_url
+from resources.lib.nanziow.legacy_catalog import catalog_items
 
 HANDLE = int(sys.argv[1])
 ADDON_ID = "plugin.video.nanziowtv.vip"
@@ -82,7 +85,18 @@ def main():
             channel_index = int(channel_value) if channel_value is not None else None
         except ValueError:
             channel_index = None
-        entries = get_legacy_catalog_items(params.get("url") or None, channel_index)
+        if params.get("data"):
+            try:
+                encoded = params.get("data", "")
+                if len(encoded) > 50000:
+                    raise ValueError("Sotto-menu troppo grande")
+                inline_json = json.loads(base64.urlsafe_b64decode(encoded.encode("ascii")).decode("utf-8"))
+                entries = catalog_items(inline_json)
+            except Exception:
+                entries = [{"label": "Sotto-menu JSON non valido", "action": "message",
+                            "message": "Il sotto-menu incorporato non è valido o supera il limite consentito."}]
+        else:
+            entries = get_legacy_catalog_items(params.get("url") or None, channel_index)
         xbmcplugin.setContent(HANDLE, "videos")
         for entry in entries:
             label = entry.get("label", "Voce")
@@ -93,6 +107,12 @@ def main():
             action2 = entry.get("action", "message")
             if action2 == "legacy_folder":
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
+            elif action2 == "legacy_inline":
+                inline_payload = base64.urlsafe_b64encode(json.dumps({"items": entry.get("items", [])}, ensure_ascii=False).encode("utf-8")).decode("ascii")
+                if len(inline_payload) <= 50000:
+                    xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", data=inline_payload), item, True)
+                else:
+                    xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text="Sotto-menu JSON troppo grande"), item, False)
             elif action2 == "legacy_channel":
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", ""), channel=entry.get("channel", 0)), item, True)
             elif action2 == "legacy_play" and valid_http_url(entry.get("url", "")):
