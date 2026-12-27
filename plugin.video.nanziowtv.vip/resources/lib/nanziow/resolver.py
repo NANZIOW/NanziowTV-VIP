@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Safe local media resolver: direct HTTP(S) URLs only."""
+"""Safe local media resolver: direct HTTP(S) URLs only. No remote code execution."""
 from urllib.parse import urlsplit
 
 
