@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.nanziowtv.vip" name="NanziowTv-VIP" version="0.4.0" provider-name="NANZIOW" icon="resources/media/icon.png" fanart="resources/media/fanart.png">
+<addon id="plugin.video.nanziowtv.vip" name="NanziowTv-VIP" version="0.4.1" provider-name="NANZIOW" icon="resources/media/icon.png" fanart="resources/media/fanart.png">
   <requires><import addon="xbmc.python" version="3.0.0"/></requires>
   <extension point="xbmc.python.pluginsource" library="default.py"><provides>video</provides></extension>
   <extension point="xbmc.addon.metadata">
