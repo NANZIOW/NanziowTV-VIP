@@ -8,7 +8,7 @@ Analisi basata sui file pubblici di `mandrakodi/mandrakodi.github.io` letti il 2
 |---|---|---|
 | Menu JSON dinamico | `getSource`, `getExternalJson`, `jsonToItems` | Compatibilità `legacy_catalog.py`: catalogo MandraKodi pubblico preconfigurato, cartelle remote, messaggi `showMsg@@`, gruppi `channels` e link HTTP(S) diretti |
 | Canali IPTV | `jsonToChannels`, `channelToItems`, `m3u2json` | Playlist M3U HTTP(S) già supportata dal core Nanziow |
-| EPG / PVR | `getPvr`, `setPvr`, `epgInfo` nel resolver | XMLTV now/next disponibile per M3U con `tvg-id`; configurazione PVR IPTV Simple ancora da implementare in modo opt-in |
+| EPG / PVR | `getPvr`, `setPvr`, `epgInfo` nel resolver | XMLTV now/next disponibile per M3U con `tvg-id`; configurazione PVR IPTV Simple disponibile in modo opt-in, senza installare o abilitare automaticamente add-on esterni |
 | Ricerca | `aceSearch`, `bing`, `imdb`, `imdbList` | Da implementare con API e cataloghi autorizzati |
 | Sport / eventi / replay | `createSportMenu`, `daddyLiveMenu`, `sportsonlineMenu`, `tennisReplayMenu`, `ppvMenu`, funzioni replay per NFL/UFC/MLB/NBA/F1 | Da implementare solo con feed e diritti di distribuzione verificabili |
 | Film / serie / anime | `cb01`, `toonIta`, `vixsrc`, `get_tmdb_video`, `get_tmdb_episode_video`, `scws` e funzioni correlate | Da implementare tramite cataloghi/API legittimi; nessun bypass DRM |
