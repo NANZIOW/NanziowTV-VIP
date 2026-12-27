@@ -34,7 +34,7 @@ def _show_directory(section):
         item = xbmcgui.ListItem(label=label)
         info = entry.get("info")
         if isinstance(info, dict):
-            item.setInfo("video", {"title": label, "genre": info.get("group-title", "")})
+            item.setInfo("video", {"title": label, "genre": info.get("group-title", ""), "plot": info.get("plot", "")})
         thumb = entry.get("thumbnail", "")
         fanart = entry.get("fanart", "")
         if thumb or fanart:
