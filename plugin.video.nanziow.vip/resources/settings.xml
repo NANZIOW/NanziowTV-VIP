@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<settings version="1">
-  <category label="Sorgenti">
-    <setting id="m3u_url" type="text" label="URL playlist M3U autorizzata" default=""/>
-  </category>
-  <category label="Generale">
-    <setting id="debug" type="bool" label="Abilita log di debug" default="false"/>
-  </category>
-</settings>
