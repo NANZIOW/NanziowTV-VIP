@@ -22,7 +22,7 @@ def _read_playlist(url):
         return ""
     request = urllib.request.Request(
         url,
-        headers={"User-Agent": "NanziowTv-VIP/0.1.0 Kodi M3U reader"}
+        headers={"User-Agent": "NanziowTv-VIP/0.1.1 Kodi M3U reader"}
     )
     with urllib.request.urlopen(request, timeout=15) as response:
         data = response.read(MAX_PLAYLIST_BYTES + 1)
