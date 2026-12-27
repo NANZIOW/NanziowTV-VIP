@@ -16,18 +16,24 @@ jobs:
       - name: Validate XML, JSON and Python syntax
         run: |
           python - <<'PY'
-          import ast, json, pathlib, xml.etree.ElementTree as ET
+          import ast, json, pathlib, re, xml.etree.ElementTree as ET
           root = pathlib.Path("plugin.video.nanziowtv.vip")
-          ET.parse(root / "addon.xml")
+          manifest = ET.parse(root / "addon.xml").getroot()
+          version = manifest.attrib["version"]
           ET.parse(root / "resources/settings.xml")
-          json.loads((root / "resources/data/menu.json").read_text())
+          json.loads((root / "resources/data/menu.json").read_text(encoding="utf-8"))
           for source in root.rglob("*.py"):
               ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
-          print("Manifest, settings, menu and Python syntax: OK")
+          pathlib.Path("addon-version.txt").write_text(version, encoding="utf-8")
+          print(f"Manifest, settings, menu and Python syntax: OK (version {version})")
           PY
       - name: Build Kodi ZIP
-        run: zip -r plugin.video.nanziowtv.vip-0.1.1.zip plugin.video.nanziowtv.vip -x "*/__pycache__/*"
+        run: |
+          VERSION="$(cat addon-version.txt)"
+          ZIP_NAME="plugin.video.nanziowtv.vip-${VERSION}.zip"
+          zip -r "$ZIP_NAME" plugin.video.nanziowtv.vip -x "*/__pycache__/*"
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
-          name: plugin.video.nanziowtv.vip-0.1.1
-          path: plugin.video.nanziowtv.vip-0.1.1.zip
+          name: plugin.video.nanziowtv.vip-${{ github.sha }}
+          path: ${{ env.ZIP_NAME }}
