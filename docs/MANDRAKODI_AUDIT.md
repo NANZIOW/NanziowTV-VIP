@@ -12,8 +12,8 @@ Analisi basata sui file pubblici di `mandrakodi/mandrakodi.github.io` letti il 2
 | Ricerca | `aceSearch`, `bing`, `imdb`, `imdbList` | Da implementare con API e cataloghi autorizzati |
 | Sport / eventi / replay | `createSportMenu`, `daddyLiveMenu`, `sportsonlineMenu`, `tennisReplayMenu`, `ppvMenu`, funzioni replay per NFL/UFC/MLB/NBA/F1 | Da implementare solo con feed e diritti di distribuzione verificabili |
 | Film / serie / anime | `cb01`, `toonIta`, `vixsrc`, `get_tmdb_video`, `get_tmdb_episode_video`, `scws` e funzioni correlate | Da implementare tramite cataloghi/API legittimi; nessun bypass DRM |
-| Radio / webcam | `webcam`, `webcam2`, `webcamPlay` e cataloghi JSON remoti | Da implementare con URL pubblici e autorizzati |
-| Resolver e scraper | oltre 100 funzioni in `myResolver.py` | Non trasferiti in blocco: molti dipendono da siti terzi, token, captcha, sessioni o meccanismi di protezione |
+| Radio / webcam | `webcam`, `webcam2`, `webcamPlay` e cataloghi JSON remoti | **Radio JSON integrata in 0.3.9**: legge gruppi e stazioni `radio.json`, nomi, gruppi, loghi e `StreamUrl` HTTP(S). Webcam ancora da portare con fonti autorizzate |
+| Resolver e scraper | oltre 100 funzioni in `myResolver.py` | Audit del file upstream eseguito: presenti resolver per link diretti, YouTube, embed/scraper, token/sessioni, CAPTCHA e servizi con DRM. Nessun porting indiscriminato. Da portare solo resolver diretti o documentati per servizi autorizzati; esclusi bypass CAPTCHA/DRM/paywall e accessi autenticati non autorizzati |
 | Player esterni | `pcf.xml`, `pfc_win.xml`, varianti Android/TV/Web | Da portare come profili opzionali dopo test per piattaforma; nessuna installazione APK automatica |
 | Diagnostica e supporto | `checkDns`, `checkPluginInstalled`, `checkMsgOnLog`, `uploadLog`, `getIPAddress` | Da ricostruire in forma privacy-preserving; nessun invio automatico di log o identificativi |
 | Aggiornamento codice | `updateCode`, `reloadDefault`, `checkResolver` | Sostituito dal repository ufficiale NanziowTv-VIP e dal suo workflow di pubblicazione |
@@ -34,6 +34,10 @@ Il codice upstream dichiara GPL v3 in più file. Prima di redistribuire codice d
 Nel codice analizzato, `launcher.py` costruisce un User-Agent che include la password configurata e un identificativo dispositivo. Questo comportamento non viene copiato. Sono presenti inoltre funzioni di scraping e risoluzione di servizi terzi e riferimenti a DRM/Widevine, token e captcha: non vengono trasferiti meccanismi destinati ad aggirare paywall, DRM, autenticazione o controlli di accesso.
 
 La compatibilità JSON non equivale ancora alla parità funzionale completa. Molti cataloghi MandraKodi sono forniti da endpoint remoti non versionati e possono richiedere account o servizi non disponibili. Ogni area verrà portata separatamente, testata e marcata come funzionante solo dopo verifica. Non vengono inclusi APK o archivi binari di terzi dal repository upstream.
+
+## Sincronizzazione aggiornamenti
+
+I cataloghi JSON MandraKodi già collegati vengono letti dalla sorgente remota quando l'utente apre la relativa voce: gli aggiornamenti di menu e link pubblicati in quei JSON diventano quindi visibili senza aggiornare l'addon. Questo non aggiorna automaticamente il codice dei resolver. Se MandraKodi cambia un endpoint o un URL, NanziowTv-VIP può recepire il nuovo dato dal catalogo; se cambia la logica di risoluzione, serve un porting locale verificato e una nuova release NanziowTv-VIP. Non viene eseguito codice Python scaricato da MandraKodi: un aggiornamento di codice remoto arbitrario introdurrebbe un rischio di esecuzione non verificata. La versione dell'addon e il pacchetto ZIP restano gestiti esclusivamente dalla repository NanziowTv-VIP.
 
 ## Prossime aree di lavoro
 
