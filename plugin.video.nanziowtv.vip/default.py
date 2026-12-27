@@ -7,7 +7,7 @@ import xbmcgui
 import xbmcplugin
 import xbmcaddon
 
-from resources.lib.nanziow.core import get_directory_items, valid_http_url
+from resources.lib.nanziow.core import get_directory_items, get_legacy_catalog_items, valid_http_url
 
 HANDLE = int(sys.argv[1])
 ADDON_ID = "plugin.video.nanziowtv.vip"
@@ -46,6 +46,15 @@ def _show_directory(section):
             if valid_http_url(media_url):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url), item, False)
+        elif action == "legacy":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder"), item, True)
+        elif action == "legacy_folder":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
+        elif action == "legacy_play":
+            media_url = entry.get("url", "")
+            if valid_http_url(media_url):
+                item.setProperty("IsPlayable", "true")
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=media_url), item, False)
         elif action == "settings":
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
         else:
@@ -67,6 +76,32 @@ def main():
         xbmcplugin.setResolvedUrl(HANDLE, True, play_item)
     elif action == "folder":
         _show_directory(params.get("section", "home"))
+    elif action == "legacy_folder":
+        entries = get_legacy_catalog_items(params.get("url") or None)
+        xbmcplugin.setContent(HANDLE, "videos")
+        for entry in entries:
+            label = entry.get("label", "Voce")
+            item = xbmcgui.ListItem(label=label)
+            thumb, fanart = entry.get("thumbnail", ""), entry.get("fanart", "")
+            if thumb or fanart:
+                item.setArt({"thumb": thumb, "icon": thumb, "fanart": fanart})
+            action2 = entry.get("action", "message")
+            if action2 == "legacy_folder":
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
+            elif action2 == "legacy_play" and valid_http_url(entry.get("url", "")):
+                item.setProperty("IsPlayable", "true")
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=entry.get("url", "")), item, False)
+            elif action2 == "settings":
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
+            else:
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text=entry.get("message", "Voce non supportata")), item, False)
+        xbmcplugin.endOfDirectory(HANDLE)
+    elif action == "legacy_play":
+        media_url = params.get("url", "")
+        if not valid_http_url(media_url):
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
+        xbmcplugin.setResolvedUrl(HANDLE, True, xbmcgui.ListItem(path=media_url))
     elif action == "settings":
         xbmc.executebuiltin("Addon.OpenSettings(%s)" % ADDON_ID)
         xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
