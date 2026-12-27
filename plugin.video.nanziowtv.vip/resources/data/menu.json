@@ -130,6 +130,11 @@
       "id": "on_demand",
       "items": [
         {
+          "label": "CATALOGO ON DEMAND MANDRAKODI (AGGIORNAMENTO LIVE)",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/platin_url.txt"
+        },
+        {
           "label": "FILM",
           "action": "message",
           "message": "Catalogo Film non ancora collegato: aggiungeremo soltanto fonti autorizzate."
@@ -186,6 +191,11 @@
     {
       "id": "help",
       "items": [
+        {
+          "label": "CATALOGO PRINCIPALE MANDRAKODI (AGGIORNAMENTO LIVE)",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json"
+        },
         {
           "label": "CATALOGO JSON COMPATIBILE",
           "action": "legacy"
