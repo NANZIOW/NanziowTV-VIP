@@ -13,19 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate XML and JSON
+      - name: Validate XML, JSON and Python syntax
         run: |
           python - <<'PY'
-          import json, pathlib, xml.etree.ElementTree as ET
+          import ast, json, pathlib, xml.etree.ElementTree as ET
           root = pathlib.Path("plugin.video.nanziowtv.vip")
           ET.parse(root / "addon.xml")
           ET.parse(root / "resources/settings.xml")
           json.loads((root / "resources/data/menu.json").read_text())
-          print("Manifest, settings and menu: OK")
+          for source in root.rglob("*.py"):
+              ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
+          print("Manifest, settings, menu and Python syntax: OK")
           PY
       - name: Build Kodi ZIP
-        run: zip -r plugin.video.nanziowtv.vip-0.1.0.zip plugin.video.nanziowtv.vip -x "*/__pycache__/*"
+        run: zip -r plugin.video.nanziowtv.vip-0.1.1.zip plugin.video.nanziowtv.vip -x "*/__pycache__/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: plugin.video.nanziowtv.vip-0.1.0
-          path: plugin.video.nanziowtv.vip-0.1.0.zip
+          name: plugin.video.nanziowtv.vip-0.1.1
+          path: plugin.video.nanziowtv.vip-0.1.1.zip
