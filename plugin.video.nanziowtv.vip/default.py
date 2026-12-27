@@ -77,7 +77,12 @@ def main():
     elif action == "folder":
         _show_directory(params.get("section", "home"))
     elif action == "legacy_folder":
-        entries = get_legacy_catalog_items(params.get("url") or None)
+        channel_value = params.get("channel")
+        try:
+            channel_index = int(channel_value) if channel_value is not None else None
+        except ValueError:
+            channel_index = None
+        entries = get_legacy_catalog_items(params.get("url") or None, channel_index)
         xbmcplugin.setContent(HANDLE, "videos")
         for entry in entries:
             label = entry.get("label", "Voce")
@@ -88,6 +93,8 @@ def main():
             action2 = entry.get("action", "message")
             if action2 == "legacy_folder":
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
+            elif action2 == "legacy_channel":
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", ""), channel=entry.get("channel", 0)), item, True)
             elif action2 == "legacy_play" and valid_http_url(entry.get("url", "")):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=entry.get("url", "")), item, False)
