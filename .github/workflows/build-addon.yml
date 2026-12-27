@@ -1,0 +1,33 @@
+name: Build addon ZIP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "plugin.video.nanziowtv.vip/**"
+      - ".github/workflows/build-addon.yml"
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate XML and JSON
+        run: |
+          python - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path("plugin.video.nanziowtv.vip")
+          ET.parse(root / "addon.xml")
+          ET.parse(root / "resources/settings.xml")
+          json.loads((root / "resources/data/menu.json").read_text())
+          print("Manifest, settings and menu: OK")
+          PY
+      - name: Build Kodi ZIP
+        run: |
+          cd plugin.video.nanziowtv.vip
+          zip -r ../plugin.video.nanziowtv.vip-0.1.0.zip . -x "*/__pycache__/*"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin.video.nanziowtv.vip-0.1.0
+          path: plugin.video.nanziowtv.vip-0.1.0.zip
