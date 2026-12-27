@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "view_mode": "55",
   "items": [
     {
@@ -11,12 +11,12 @@
           "target": "sport"
         },
         {
-          "label": "LIVE",
+          "label": "LIVE TV",
           "action": "folder",
           "target": "live"
         },
         {
-          "label": "ON DEMAND",
+          "label": "FILM E ON DEMAND",
           "action": "folder",
           "target": "on_demand"
         },
@@ -26,12 +26,17 @@
           "target": "radio"
         },
         {
-          "label": "VIP AREA",
+          "label": "WEBCAM",
+          "action": "folder",
+          "target": "webcam"
+        },
+        {
+          "label": "AREA PERSONALE",
           "action": "folder",
           "target": "vip"
         },
         {
-          "label": "HELP ME",
+          "label": "ASSISTENZA E INFORMAZIONI",
           "action": "folder",
           "target": "help"
         },
@@ -45,29 +50,20 @@
       "id": "sport",
       "items": [
         {
-          "label": "CERCA EVENTO",
-          "action": "message",
-          "message": "La ricerca eventi sarà collegata a un catalogo sportivo autorizzato."
+          "label": "CATALOGO SPORTIVO CONDIVISO",
+          "action": "catalog_setting",
+          "setting": "sport_catalog_url",
+          "empty_message": "Configura un catalogo sportivo autorizzato nelle impostazioni."
         },
         {
-          "label": "LISTE EVENTI",
-          "action": "message",
-          "message": "Le liste eventi saranno disponibili quando configureremo una sorgente autorizzata."
-        },
-        {
-          "label": "EPG SOCCER",
+          "label": "PLAYLIST SPORTIVA M3U",
           "action": "folder",
           "target": "live_channels"
         },
         {
-          "label": "LISTE CANALI",
-          "action": "folder",
-          "target": "live_channels"
-        },
-        {
-          "label": "ROJA TUBE",
+          "label": "GUIDA EVENTI",
           "action": "message",
-          "message": "Sezione non collegata: non vengono riutilizzati server o link esterni MandraKodi."
+          "message": "La guida eventi sarà popolata dai dati della sorgente sportiva configurata."
         }
       ]
     },
@@ -75,54 +71,33 @@
       "id": "live",
       "items": [
         {
-          "label": "ITALIA DTT (EPG)",
+          "label": "TV ITALIA E CANALI",
           "action": "folder",
           "target": "live_channels"
         },
         {
-          "label": "ITALY REGIONALS",
-          "action": "message",
-          "message": "Sezione pronta per una sorgente regionale autorizzata."
+          "label": "CATALOGO LIVE CONDIVISO",
+          "action": "catalog_setting",
+          "setting": "live_catalog_url",
+          "empty_message": "Configura un catalogo Live autorizzato."
         },
         {
-          "label": "ITALY SPORTS",
-          "action": "folder",
-          "target": "sport"
+          "label": "CANALI REGIONALI",
+          "action": "catalog_setting",
+          "setting": "regional_catalog_url",
+          "empty_message": "Configura una sorgente regionale autorizzata."
         },
         {
-          "label": "INTERNATIONALS",
-          "action": "message",
-          "message": "Sezione pronta per una playlist internazionale autorizzata."
-        },
-        {
-          "label": "SAMSUNG CHANNELS",
-          "action": "message",
-          "message": "Sezione pronta per una sorgente Samsung TV Plus autorizzata."
-        },
-        {
-          "label": "PLUTO TV",
-          "action": "message",
-          "message": "Sezione pronta per una sorgente Pluto TV ufficiale o autorizzata."
-        },
-        {
-          "label": "WORLD WEBCAM",
-          "action": "message",
-          "message": "Sezione pronta per webcam pubbliche e autorizzate."
+          "label": "CANALI INTERNAZIONALI",
+          "action": "catalog_setting",
+          "setting": "international_catalog_url",
+          "empty_message": "Configura una sorgente internazionale autorizzata."
         },
         {
           "label": "NEWS",
-          "action": "message",
-          "message": "Sezione pronta per flussi news ufficiali."
-        },
-        {
-          "label": "PORTAL VPN",
-          "action": "message",
-          "message": "Nessuna VPN o applicazione esterna viene installata automaticamente."
-        },
-        {
-          "label": "LA MIA PLAYLIST M3U",
-          "action": "folder",
-          "target": "live_channels"
+          "action": "catalog_setting",
+          "setting": "news_catalog_url",
+          "empty_message": "Configura una sorgente news ufficiale o autorizzata."
         }
       ]
     },
@@ -130,29 +105,28 @@
       "id": "on_demand",
       "items": [
         {
-          "label": "CATALOGO ON DEMAND MANDRAKODI (AGGIORNAMENTO LIVE)",
-          "action": "legacy",
-          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/platin_url.txt"
+          "label": "CATALOGO ON DEMAND CONDIVISO",
+          "action": "catalog_setting",
+          "setting": "ondemand_catalog_url",
+          "empty_message": "Configura un catalogo on demand autorizzato."
         },
         {
           "label": "FILM",
-          "action": "message",
-          "message": "Catalogo Film non ancora collegato: aggiungeremo soltanto fonti autorizzate."
+          "action": "catalog_setting",
+          "setting": "movies_catalog_url",
+          "empty_message": "Configura un catalogo Film autorizzato."
         },
         {
           "label": "SERIE TV",
-          "action": "message",
-          "message": "Catalogo Serie TV non ancora collegato."
+          "action": "catalog_setting",
+          "setting": "series_catalog_url",
+          "empty_message": "Configura un catalogo Serie TV autorizzato."
         },
         {
           "label": "ANIME",
-          "action": "message",
-          "message": "Catalogo Anime non ancora collegato."
-        },
-        {
-          "label": "VIP TUBE",
-          "action": "message",
-          "message": "Sezione personale in preparazione."
+          "action": "catalog_setting",
+          "setting": "anime_catalog_url",
+          "empty_message": "Configura un catalogo Anime autorizzato."
         }
       ]
     },
@@ -160,18 +134,26 @@
       "id": "radio",
       "items": [
         {
-          "label": "RADIO MANDRAKODI (AGGIORNAMENTO LIVE)",
-          "action": "legacy",
-          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/radio.json"
+          "label": "RADIO INTERNET",
+          "action": "catalog_setting",
+          "setting": "radio_catalog_url",
+          "empty_message": "Configura un catalogo radio JSON autorizzato."
         },
         {
-          "label": "RADIO INTERNET",
+          "label": "RADIO DA PLAYLIST M3U",
           "action": "folder",
           "target": "live_channels"
-        },
+        }
+      ]
+    },
+    {
+      "id": "webcam",
+      "items": [
         {
-          "label": "CONFIGURA SORGENTI",
-          "action": "settings"
+          "label": "WEBCAM PUBBLICHE",
+          "action": "catalog_setting",
+          "setting": "webcam_catalog_url",
+          "empty_message": "Configura una sorgente di webcam pubbliche e autorizzate."
         }
       ]
     },
@@ -184,12 +166,17 @@
           "target": "live_channels"
         },
         {
-          "label": "GESTISCI SORGENTI",
+          "label": "GESTIONE SORGENTI",
           "action": "settings"
         },
         {
           "label": "CONFIGURA PVR IPTV SIMPLE",
           "action": "pvr_setup"
+        },
+        {
+          "label": "PREFERITI",
+          "action": "message",
+          "message": "La gestione preferiti sarà aggiunta in un aggiornamento successivo."
         }
       ]
     },
@@ -197,22 +184,22 @@
       "id": "help",
       "items": [
         {
-          "label": "CATALOGO PRINCIPALE MANDRAKODI (AGGIORNAMENTO LIVE)",
-          "action": "legacy",
-          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json"
-        },
-        {
           "label": "CATALOGO JSON COMPATIBILE",
           "action": "legacy"
         },
         {
-          "label": "CONFIGURAZIONE M3U",
+          "label": "CONFIGURA M3U ED EPG",
           "action": "settings"
         },
         {
-          "label": "INFORMAZIONI",
+          "label": "AGGIORNAMENTO CATALOGHI",
           "action": "message",
-          "message": "NanziowTv-VIP è un progetto indipendente, con menu e codice propri. Usa soltanto sorgenti che sei autorizzato a utilizzare."
+          "message": "I cataloghi configurati vengono riletti all'apertura della relativa sezione. La logica del resolver viene aggiornata tramite nuove versioni distribuite dal repository NanziowTv-VIP."
+        },
+        {
+          "label": "INFORMAZIONI E LICENZE",
+          "action": "message",
+          "message": "NanziowTv-VIP è un progetto indipendente. Le sorgenti esterne restano attribuite ai rispettivi titolari: usa solo contenuti e servizi che sei autorizzato a utilizzare."
         }
       ]
     }
