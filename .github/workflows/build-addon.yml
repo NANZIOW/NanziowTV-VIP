@@ -24,9 +24,7 @@ jobs:
           print("Manifest, settings and menu: OK")
           PY
       - name: Build Kodi ZIP
-        run: |
-          cd plugin.video.nanziowtv.vip
-          zip -r ../plugin.video.nanziowtv.vip-0.1.0.zip . -x "*/__pycache__/*"
+        run: zip -r plugin.video.nanziowtv.vip-0.1.0.zip plugin.video.nanziowtv.vip -x "*/__pycache__/*"
       - uses: actions/upload-artifact@v4
         with:
           name: plugin.video.nanziowtv.vip-0.1.0
