@@ -60,20 +60,40 @@ def fetch_catalog(url):
     return data
 
 
-def catalog_items(data):
-    """Translate common legacy JSON items to Nanziow directory records."""
-    raw_items = data.get("items")
+def catalog_items(data, channel_index=None, source_url=None):
+    """Translate legacy JSON items and channel groups to Nanziow records."""
+    if channel_index is not None:
+        channels = data.get("channels")
+        if not isinstance(channels, list) or channel_index < 0 or channel_index >= len(channels):
+            return []
+        channel = channels[channel_index]
+        if not isinstance(channel, dict) or channel.get("enabled", True) is False:
+            return []
+        raw_items = channel.get("items", [])
+        if not isinstance(raw_items, list):
+            raw_items = []
+    elif isinstance(data.get("channels"), list):
+        result = []
+        for index, channel in enumerate(data["channels"]):
+            if not isinstance(channel, dict) or channel.get("enabled", True) is False:
+                continue
+            title = str(channel.get("name") or channel.get("title") or ("Gruppo %d" % (index + 1)))
+            result.append({"label": title, "action": "legacy_channel", "channel": index,
+                           "url": source_url or "", "thumbnail": channel.get("thumbnail", ""),
+                           "fanart": channel.get("fanart", "")})
+        return result
+    else:
+        raw_items = data.get("items")
     if not isinstance(raw_items, list):
         return []
     output = []
     for raw in raw_items:
         if not isinstance(raw, dict) or raw.get("enabled", True) is False:
             continue
-        title = str(raw.get("title") or "Voce catalogo").replace("[COLOR ", "").replace("[/COLOR]", "")
+        title = str(raw.get("title") or raw.get("name") or "Voce catalogo")
         title = title.replace("[B]", "").replace("[/B]", "").strip()
         thumb = raw.get("thumbnail", "")
         fanart = raw.get("fanart", "")
-        # Legacy external links are navigable only when they point to ordinary web resources.
         folder_url = raw.get("externallink") or raw.get("externallink2")
         media_url = raw.get("link")
         if folder_url and valid_url(folder_url):
@@ -81,6 +101,9 @@ def catalog_items(data):
                            "thumbnail": thumb, "fanart": fanart})
         elif media_url and valid_url(media_url):
             output.append({"label": title, "action": "legacy_play", "url": media_url,
+                           "thumbnail": thumb, "fanart": fanart})
+        elif isinstance(raw.get("items"), list):
+            output.append({"label": title, "action": "legacy_inline", "items": raw["items"],
                            "thumbnail": thumb, "fanart": fanart})
         elif raw.get("myresolve") or raw.get("magnet") or raw.get("acelocal") or raw.get("acehls") or raw.get("f4m") or raw.get("ffmpeg_link") or raw.get("mpd"):
             output.append({"label": title + " (resolver non importato)", "action": "message",
