@@ -107,14 +107,14 @@ def get_directory_items(section="home"):
     return get_playlist_items() if section == "live_channels" else get_menu_items(section)
 
 
-def get_legacy_catalog_items(url=None):
+def get_legacy_catalog_items(url=None, channel_index=None):
     """Load a user-configured MandraKodi-style JSON catalog safely."""
     from resources.lib.nanziow.legacy_catalog import fetch_catalog, catalog_items
     catalog_url = (url or ADDON.getSetting("legacy_catalog_url") or "").strip()
     if not catalog_url:
         return [{"label": "Configura l'URL JSON nelle impostazioni", "action": "settings"}]
     try:
-        return catalog_items(fetch_catalog(catalog_url))
+        return catalog_items(fetch_catalog(catalog_url), channel_index=channel_index, source_url=catalog_url)
     except Exception as exc:
         xbmc.log("NanziowTv-VIP legacy catalog error: %s" % exc, xbmc.LOGERROR)
         return [{"label": "Catalogo non raggiungibile o non valido", "action": "message",
