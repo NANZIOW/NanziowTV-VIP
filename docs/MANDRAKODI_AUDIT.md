@@ -1,48 +1,33 @@
-# Mappatura MandraKodi → NanziowTv-VIP
+# Audit funzionale MandraKodi → NanziowTv-VIP
 
-Analisi basata sui file pubblici di `mandrakodi/mandrakodi.github.io` letti il 27 dicembre 2026: `default.py`, `launcher.py`, `myResolver.py`, `data/disclaimer.json`, `pcf.xml` e `pfc_win.xml`. Il repository contiene inoltre cataloghi e risorse remoti che possono cambiare indipendentemente dal codice.
+Aggiornato per la linea NanziowTv-VIP 0.4.0. L'audit distingue compatibilità dati, funzioni portate e funzioni non ancora implementate.
 
-## Architettura e funzioni individuate
-
-| Area MandraKodi | Punti d'ingresso individuati | Stato NanziowTv-VIP |
+| Area | Elementi esaminati | Stato 0.4.0 |
 |---|---|---|
-| Menu JSON dinamico | `getSource`, `getExternalJson`, `jsonToItems` | Compatibilità `legacy_catalog.py`: catalogo MandraKodi pubblico preconfigurato, cartelle remote, messaggi `showMsg@@`, gruppi `channels` e link HTTP(S) diretti |
-| Canali IPTV | `jsonToChannels`, `channelToItems`, `m3u2json` | Playlist M3U HTTP(S) già supportata dal core Nanziow |
-| EPG / PVR | `getPvr`, `setPvr`, `epgInfo` nel resolver | XMLTV now/next disponibile per M3U con `tvg-id`; configurazione PVR IPTV Simple disponibile in modo opt-in, senza installare o abilitare automaticamente add-on esterni |
-| Ricerca | `aceSearch`, `bing`, `imdb`, `imdbList` | Da implementare con API e cataloghi autorizzati |
-| Sport / eventi / replay | `createSportMenu`, `daddyLiveMenu`, `sportsonlineMenu`, `tennisReplayMenu`, `ppvMenu`, funzioni replay per NFL/UFC/MLB/NBA/F1 | Da implementare solo con feed e diritti di distribuzione verificabili |
-| Film / serie / anime | `cb01`, `toonIta`, `vixsrc`, `get_tmdb_video`, `get_tmdb_episode_video`, `scws` e funzioni correlate | Da implementare tramite cataloghi/API legittimi; nessun bypass DRM |
-| Radio / webcam | `webcam`, `webcam2`, `webcamPlay` e cataloghi JSON remoti | **Radio JSON integrata in 0.3.9**: legge gruppi e stazioni `radio.json`, nomi, gruppi, loghi e `StreamUrl` HTTP(S). Webcam ancora da portare con fonti autorizzate |
-| Resolver e scraper | oltre 100 funzioni in `myResolver.py` | Audit del file upstream eseguito: presenti resolver per link diretti, YouTube, embed/scraper, token/sessioni, CAPTCHA e servizi con DRM. Nessun porting indiscriminato. Da portare solo resolver diretti o documentati per servizi autorizzati; esclusi bypass CAPTCHA/DRM/paywall e accessi autenticati non autorizzati |
-| Player esterni | `pcf.xml`, `pfc_win.xml`, varianti Android/TV/Web | Da portare come profili opzionali dopo test per piattaforma; nessuna installazione APK automatica |
-| Diagnostica e supporto | `checkDns`, `checkPluginInstalled`, `checkMsgOnLog`, `uploadLog`, `getIPAddress` | Da ricostruire in forma privacy-preserving; nessun invio automatico di log o identificativi |
-| Aggiornamento codice | `updateCode`, `reloadDefault`, `checkResolver` | Sostituito dal repository ufficiale NanziowTv-VIP e dal suo workflow di pubblicazione |
+| Menu e cataloghi JSON | disclaimer.json, platin_url.txt, getSource, jsonToItems | Parser locale per menu, folder, sotto-menu inline, channels, messaggi e URL diretti; URL configurabili per categoria |
+| Radio | radio.json e stazioni StreamUrl | Import JSON con gruppi, nomi, loghi e stream HTTP(S) |
+| IPTV | m3u2json, playlist M3U | Parser M3U e attributi tvg/group |
+| EPG/PVR | epgInfo, getPvr, setPvr | XMLTV now/next e configurazione PVR IPTV Simple opt-in |
+| Sport | menu eventi, replay e ricerca | Struttura categoria e punto di configurazione; feed/API autorizzati da collegare |
+| Film/serie/anime | cataloghi e funzioni on-demand | Struttura categoria e URL JSON configurabili; nessun catalogo non verificato incluso |
+| Webcam/news | menu e cataloghi | Categorie e campi sorgente configurabili; integrazione subordinata a feed pubblici/accordi |
+| Resolver | myResolver.py | Resolver locale introdotto per URL diretti HTTP(S). Non equivale al resolver upstream e non esegue scraping o codice remoto |
+| Player esterni | pcf.xml, pfc_win.xml | Da implementare e testare per piattaforma; non vengono installati APK |
+| Diagnostica | log, rete, supporto | Log locali Kodi; niente upload automatico o raccolta nascosta di identificativi |
+| Aggiornamento | updateCode, checkResolver | Aggiornamenti addon tramite repository indipendente; feed riletti all'apertura; nessuna esecuzione remota di Python |
 
-## Interoperabilità introdotta nella 0.3.0
+## Sicurezza e provenienza
+- Gli endpoint configurati possono appartenere a terzi. L'addon non deve falsificare l'identità del client né occultare la provenienza dei cataloghi; attribuzioni e licenze applicabili vanno rispettate.
+- Le richieste HTTP/HTTPS inviano i normali metadati di rete al server destinatario. Non vengono inviate password Kodi nell'User-Agent.
+- Non vengono implementati bypass DRM, Widevine, CAPTCHA, paywall o autenticazione; né scraping per aggirare controlli.
+- Non viene eseguito codice Python scaricato da cataloghi o server esterni.
 
-- Impostazione facoltativa **URL catalogo JSON compatibile**.
-- Lettura JSON con limite di 2 MiB e timeout.
-- Solo URL HTTP/HTTPS; rifiutati credenziali incorporate e redirect verso schemi diversi.
-- Le voci `externallink` / `externallink2` diventano cartelle remote.
-- I link `link` HTTP/HTTPS diretti diventano voci riproducibili.
-- Le voci che richiedono `myresolve`, AceStream locale, magnet, F4M, MPD o resolver speciali vengono segnalate come non importate: non vengono eseguiti codice remoto né bypass di protezioni.
+## Aggiornamenti e sincronizzazione
+I cataloghi configurati vengono richiesti all'apertura della categoria, quindi gli aggiornamenti di dati pubblicati dalla sorgente sono visibili al successivo caricamento. Gli aggiornamenti della logica di risoluzione e dell'interfaccia sono rilasciati come nuove versioni dal repository NanziowTv-VIP. La sincronizzazione automatica del codice upstream non viene adottata: richiede revisione, porting, test e una nuova build.
 
-## Sicurezza, licenze e limiti
-
-Il codice upstream dichiara GPL v3 in più file. Prima di redistribuire codice derivato occorre conservare copyright, attribuzioni, testo della licenza e gli avvisi delle dipendenze; questo progetto mantiene un'identità e un repository indipendenti, ma non elimina gli obblighi della GPL per eventuale codice derivato.
-
-Nel codice analizzato, `launcher.py` costruisce un User-Agent che include la password configurata e un identificativo dispositivo. Questo comportamento non viene copiato. Sono presenti inoltre funzioni di scraping e risoluzione di servizi terzi e riferimenti a DRM/Widevine, token e captcha: non vengono trasferiti meccanismi destinati ad aggirare paywall, DRM, autenticazione o controlli di accesso.
-
-La compatibilità JSON non equivale ancora alla parità funzionale completa. Molti cataloghi MandraKodi sono forniti da endpoint remoti non versionati e possono richiedere account o servizi non disponibili. Ogni area verrà portata separatamente, testata e marcata come funzionante solo dopo verifica. Non vengono inclusi APK o archivi binari di terzi dal repository upstream.
-
-## Sincronizzazione aggiornamenti
-
-I cataloghi JSON MandraKodi già collegati vengono letti dalla sorgente remota quando l'utente apre la relativa voce: gli aggiornamenti di menu e link pubblicati in quei JSON diventano quindi visibili senza aggiornare l'addon. Questo non aggiorna automaticamente il codice dei resolver. Se MandraKodi cambia un endpoint o un URL, NanziowTv-VIP può recepire il nuovo dato dal catalogo; se cambia la logica di risoluzione, serve un porting locale verificato e una nuova release NanziowTv-VIP. Non viene eseguito codice Python scaricato da MandraKodi: un aggiornamento di codice remoto arbitrario introdurrebbe un rischio di esecuzione non verificata. La versione dell'addon e il pacchetto ZIP restano gestiti esclusivamente dalla repository NanziowTv-VIP.
-
-## Prossime aree di lavoro
-
-1. Completare il supporto ai sotto-menu JSON annidati e ai formati `channels` più complessi; ampliare la guida EPG a programmi futuri e dettagli canale.
-2. Ricostruire i menu sportivi e i cataloghi on-demand usando API/feed autorizzati.
-3. Aggiungere profili player esterni per Android/Windows/Kodi e verificare ogni piattaforma.
-4. Completare strumenti, preferiti, cronologia e diagnostica senza raccolta occulta di dati.
-5. Testare su Kodi reale oltre ai test automatici CI.
+## Verifiche ancora necessarie
+1. Test su Kodi 20/21/22 e dispositivi Android/Windows.
+2. Verifica delle condizioni d'uso dei feed configurati.
+3. Test playback con stream HTTP(S) leciti e accessibili.
+4. Implementazione separata di ricerca, preferiti, cronologia e profili player.
+5. Resolver specifici solo con documentazione e autorizzazione del servizio.

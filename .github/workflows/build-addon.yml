@@ -2,10 +2,13 @@ name: Build addon ZIP
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
     paths:
       - "plugin.video.nanziowtv.vip/**"
       - ".github/workflows/build-addon.yml"
+      - "tests/**"
+      - "docs/**"
+      - "README.md"
 permissions:
   contents: read
 jobs:
@@ -29,6 +32,14 @@ jobs:
           PY
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+      - name: Render original NanziowTv-VIP artwork
+        run: |
+          python -m pip install --disable-pip-version-check cairosvg
+          python - <<'PY'
+          import cairosvg
+          cairosvg.svg2png(url="plugin.video.nanziowtv.vip/resources/media/icon.svg", write_to="plugin.video.nanziowtv.vip/resources/media/icon.png", output_width=512, output_height=512)
+          cairosvg.svg2png(url="plugin.video.nanziowtv.vip/resources/media/fanart.svg", write_to="plugin.video.nanziowtv.vip/resources/media/fanart.png", output_width=1280, output_height=720)
+          PY
       - name: Build Kodi ZIP
         run: |
           VERSION="$(cat addon-version.txt)"

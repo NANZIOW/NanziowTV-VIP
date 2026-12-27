@@ -11,6 +11,7 @@ import xbmcaddon
 
 from resources.lib.nanziow.core import get_directory_items, get_legacy_catalog_items, valid_http_url
 from resources.lib.nanziow.legacy_catalog import catalog_items
+from resources.lib.nanziow.resolver import resolve_media_url
 
 HANDLE = int(sys.argv[1])
 ADDON_ID = "plugin.video.nanziowtv.vip"
@@ -49,8 +50,15 @@ def _show_directory(section):
             if valid_http_url(media_url):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url), item, False)
+        elif action == "catalog_setting":
+            setting_id = entry.get("setting", "")
+            catalog_url = ADDON.getSetting(setting_id).strip() if setting_id else ""
+            if catalog_url:
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=catalog_url), item, True)
+            else:
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text=entry.get("empty_message", "Configura prima una sorgente autorizzata.")), item, False)
         elif action == "legacy":
-            catalog_url = entry.get("url", "")
+            catalog_url = entry.get("url", "") or ADDON.getSetting("legacy_catalog_url").strip()
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=catalog_url), item, True)
         elif action == "legacy_folder":
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
@@ -110,6 +118,11 @@ def main():
             xbmcgui.Dialog().notification("NanziowTv-VIP", "Indirizzo video non valido", xbmcgui.NOTIFICATION_WARNING)
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
+        try:
+            media_url = resolve_media_url(media_url)
+        except ValueError:
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
         play_item = xbmcgui.ListItem(path=media_url)
         play_item.setProperty("IsPlayable", "true")
         xbmcplugin.setResolvedUrl(HANDLE, True, play_item)
@@ -160,10 +173,15 @@ def main():
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
             else:
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text=entry.get("message", "Voce non supportata")), item, False)
-        xbmcplugin.endOfDirectory(HANDLE)
+        xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
     elif action == "legacy_play":
         media_url = params.get("url", "")
         if not valid_http_url(media_url):
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
+        try:
+            media_url = resolve_media_url(media_url)
+        except ValueError:
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
         xbmcplugin.setResolvedUrl(HANDLE, True, xbmcgui.ListItem(path=media_url))

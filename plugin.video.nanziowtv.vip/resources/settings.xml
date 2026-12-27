@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <settings version="1">
-  <category label="Sorgenti">
-    <setting id="legacy_catalog_url" type="text" label="URL catalogo JSON MandraKodi (modificabile)" default="https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json" />
+  <category label="Playlist e guida TV">
     <setting id="m3u_url" type="text" label="URL playlist M3U (HTTP/HTTPS)" default="" />
     <setting id="epg_url" type="text" label="URL guida EPG XMLTV (facoltativo)" default="" />
+  </category>
+  <category label="Cataloghi condivisi e sorgenti">
+    <setting id="legacy_catalog_url" type="text" label="Catalogo JSON compatibile (URL)" default="https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json" />
+    <setting id="sport_catalog_url" type="text" label="Catalogo Sport (URL JSON)" default="" />
+    <setting id="live_catalog_url" type="text" label="Catalogo Live (URL JSON)" default="" />
+    <setting id="regional_catalog_url" type="text" label="Catalogo regionali (URL JSON)" default="" />
+    <setting id="international_catalog_url" type="text" label="Catalogo internazionali (URL JSON)" default="" />
+    <setting id="news_catalog_url" type="text" label="Catalogo News (URL JSON)" default="" />
+    <setting id="ondemand_catalog_url" type="text" label="Catalogo On Demand (URL JSON)" default="https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/platin_url.txt" />
+    <setting id="movies_catalog_url" type="text" label="Catalogo Film (URL JSON)" default="" />
+    <setting id="series_catalog_url" type="text" label="Catalogo Serie TV (URL JSON)" default="" />
+    <setting id="anime_catalog_url" type="text" label="Catalogo Anime (URL JSON)" default="" />
+    <setting id="radio_catalog_url" type="text" label="Catalogo Radio (URL JSON)" default="https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/radio.json" />
+    <setting id="webcam_catalog_url" type="text" label="Catalogo Webcam (URL JSON)" default="" />
   </category>
   <category label="Generale">
     <setting id="debug" type="bool" label="Abilita log di debug" default="false" />
