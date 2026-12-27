@@ -2,6 +2,7 @@
 """Menu and playlist helpers for NanziowTv-VIP."""
 import json
 import os
+import re
 import urllib.request
 from urllib.parse import urlsplit
 
@@ -54,14 +55,8 @@ def _parse_m3u(content):
         if line.startswith("#EXTINF:"):
             title = line.split(",", 1)[-1].strip() if "," in line else "Canale"
             attrs = {}
-            for key in ("group-title", "tvg-name", "tvg-logo"):
-                marker = key + '="'
-                start = line.find(marker)
-                if start >= 0:
-                    start += len(marker)
-                    end = line.find('"', start)
-                    if end >= 0:
-                        attrs[key] = line[start:end]
+            for key, value in re.findall(r'([A-Za-z0-9_-]+)="([^"]*)"', line):
+                attrs[key] = value
             pending = {"label": title or "Canale", "info": attrs}
         elif line.startswith("#"):
             continue
@@ -95,8 +90,27 @@ def get_playlist_items():
         return [{"label": "Configura prima una playlist M3U nelle impostazioni", "action": "settings"}]
     try:
         channels = _parse_m3u(_read_playlist(playlist_url))
+        epg_url = ADDON.getSetting("epg_url").strip()
+        epg = {}
+        if epg_url:
+            try:
+                from resources.lib.nanziow.epg import load_now_next
+                epg = load_now_next(epg_url)
+            except Exception as epg_error:
+                xbmc.log("NanziowTv-VIP EPG error: %s" % epg_error, xbmc.LOGWARNING)
         if channels:
-            return [{"label": c["label"], "action": "play", "url": c["url"], "info": c.get("info", {})} for c in channels]
+            result = []
+            for channel in channels:
+                attrs = channel.get("info", {})
+                schedule = epg.get(attrs.get("tvg-id", ""), {})
+                now_title, next_title = schedule.get("now", ""), schedule.get("next", "")
+                info = dict(attrs)
+                info["plot"] = ("In onda: " + now_title if now_title else "")
+                if next_title:
+                    info["plot"] += ("\\nProssimo: " if info["plot"] else "Prossimo: ") + next_title
+                label = channel["label"] + ((" — " + now_title) if now_title else "")
+                result.append({"label": label, "action": "play", "url": channel["url"], "info": info})
+            return result
         return [{"label": "La playlist non contiene canali HTTP/HTTPS validi", "action": "settings"}]
     except Exception as exc:
         xbmc.log("NanziowTv-VIP playlist error: %s" % exc, xbmc.LOGERROR)
