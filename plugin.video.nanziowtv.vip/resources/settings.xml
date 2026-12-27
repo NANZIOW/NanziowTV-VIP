@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <settings version="1">
   <category label="Sorgenti">
-    <setting id="legacy_catalog_url" type="text" label="URL catalogo JSON compatibile (facoltativo)" default="" />
+    <setting id="legacy_catalog_url" type="text" label="URL catalogo JSON MandraKodi (modificabile)" default="https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json" />
     <setting id="m3u_url" type="text" label="URL playlist M3U (HTTP/HTTPS)" default="" />
     <setting id="epg_url" type="text" label="URL guida EPG XMLTV (facoltativo)" default="" />
   </category>
