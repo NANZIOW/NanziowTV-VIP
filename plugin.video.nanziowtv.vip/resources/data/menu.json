@@ -160,6 +160,11 @@
       "id": "radio",
       "items": [
         {
+          "label": "RADIO MANDRAKODI (AGGIORNAMENTO LIVE)",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/radio.json"
+        },
+        {
           "label": "RADIO INTERNET",
           "action": "folder",
           "target": "live_channels"
