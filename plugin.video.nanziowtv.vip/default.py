@@ -118,6 +118,11 @@ def main():
             xbmcgui.Dialog().notification("NanziowTv-VIP", "Indirizzo video non valido", xbmcgui.NOTIFICATION_WARNING)
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
+        try:
+            media_url = resolve_media_url(media_url)
+        except ValueError:
+            xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
+            return
         play_item = xbmcgui.ListItem(path=media_url)
         play_item.setProperty("IsPlayable", "true")
         xbmcplugin.setResolvedUrl(HANDLE, True, play_item)
