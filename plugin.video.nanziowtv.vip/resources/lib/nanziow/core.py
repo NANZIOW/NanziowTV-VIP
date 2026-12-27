@@ -36,7 +36,7 @@ def _read_playlist(url):
     if not valid_http_url(url):
         raise ValueError("Inserisci un URL HTTP o HTTPS valido")
     opener = urllib.request.build_opener(SafeRedirectHandler())
-    request = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.2.0 Kodi M3U reader"})
+    request = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.2 Kodi M3U reader"})
     with opener.open(request, timeout=15) as response:
         if not valid_http_url(response.geturl()):
             raise ValueError("Indirizzo finale non valido")
@@ -107,7 +107,7 @@ def get_playlist_items():
                 info = dict(attrs)
                 info["plot"] = ("In onda: " + now_title if now_title else "")
                 if next_title:
-                    info["plot"] += ("\\nProssimo: " if info["plot"] else "Prossimo: ") + next_title
+                    info["plot"] += ("\nProssimo: " if info["plot"] else "Prossimo: ") + next_title
                 label = channel["label"] + ((" — " + now_title) if now_title else "")
                 result.append({"label": label, "action": "play", "url": channel["url"], "info": info})
             return result
