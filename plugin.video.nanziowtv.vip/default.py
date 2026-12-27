@@ -2,52 +2,79 @@
 import sys
 from urllib.parse import parse_qs, urlencode
 
+import xbmc
 import xbmcgui
 import xbmcplugin
+import xbmcaddon
 
-from resources.lib.nanziow.core import build_menu
+from resources.lib.nanziow.core import get_directory_items, valid_http_url
 
 HANDLE = int(sys.argv[1])
+ADDON_ID = "plugin.video.nanziowtv.vip"
+ADDON = xbmcaddon.Addon(ADDON_ID)
+
+
+def _params():
+    if len(sys.argv) < 3 or not sys.argv[2]:
+        return {}
+    return {key: values[0] for key, values in parse_qs(sys.argv[2].lstrip("?")).items() if values}
+
+
+def _plugin_url(action, **kwargs):
+    params = {"action": action}
+    params.update(kwargs)
+    return sys.argv[0] + "?" + urlencode(params)
+
+
+def _show_directory(section):
+    xbmcplugin.setContent(HANDLE, "videos")
+    for entry in get_directory_items(section):
+        label = entry.get("label", "Voce")
+        action = entry.get("action", "message")
+        item = xbmcgui.ListItem(label=label)
+        info = entry.get("info")
+        if isinstance(info, dict):
+            item.setInfo("video", {"title": label, "genre": info.get("group-title", "")})
+        thumb = entry.get("thumbnail", "")
+        fanart = entry.get("fanart", "")
+        if thumb or fanart:
+            item.setArt({"thumb": thumb, "icon": thumb, "fanart": fanart})
+        if action == "folder":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("folder", section=entry.get("target", "home")), item, True)
+        elif action == "play":
+            media_url = entry.get("url", "")
+            if valid_http_url(media_url):
+                item.setProperty("IsPlayable", "true")
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url), item, False)
+        elif action == "settings":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
+        else:
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text=entry.get("message", "Sezione in preparazione")), item, False)
+    xbmcplugin.endOfDirectory(HANDLE)
 
 
 def main():
-    params = {}
-    if len(sys.argv) > 2 and sys.argv[2]:
-        params = {
-            key: values[0]
-            for key, values in parse_qs(sys.argv[2].lstrip("?")).items()
-            if values
-        }
-
-    if params.get("action") == "play":
+    params = _params()
+    action = params.get("action", "")
+    if action == "play":
         media_url = params.get("url", "")
-        if not media_url.startswith(("http://", "https://")):
-            xbmcgui.Dialog().notification(
-                "NanziowTv-VIP", "Indirizzo video non valido",
-                xbmcgui.NOTIFICATION_WARNING
-            )
+        if not valid_http_url(media_url):
+            xbmcgui.Dialog().notification("NanziowTv-VIP", "Indirizzo video non valido", xbmcgui.NOTIFICATION_WARNING)
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
-        item = xbmcgui.ListItem(path=media_url)
-        item.setProperty("IsPlayable", "true")
-        xbmcplugin.setResolvedUrl(HANDLE, True, item)
-        return
-
-    base_url = sys.argv[0]
-    for entry in build_menu():
-        label = entry.get("label", "Voce")
-        media_url = entry.get("url", "")
-        item = xbmcgui.ListItem(label=label)
-        if media_url:
-            item.setProperty("IsPlayable", "true")
-            plugin_url = base_url + "?" + urlencode({
-                "action": "play", "url": media_url
-            })
-            xbmcplugin.addDirectoryItem(HANDLE, plugin_url, item, False)
-        else:
-            xbmcplugin.addDirectoryItem(HANDLE, base_url, item, False)
-
-    xbmcplugin.endOfDirectory(HANDLE)
+        play_item = xbmcgui.ListItem(path=media_url)
+        play_item.setProperty("IsPlayable", "true")
+        xbmcplugin.setResolvedUrl(HANDLE, True, play_item)
+    elif action == "folder":
+        _show_directory(params.get("section", "home"))
+    elif action == "settings":
+        xbmc.executebuiltin("Addon.OpenSettings(%s)" % ADDON_ID)
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+    elif action == "message":
+        xbmcgui.Dialog().ok("NanziowTv-VIP", params.get("text", "Sezione in preparazione"))
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+    else:
+        _show_directory("home")
 
 
 if __name__ == "__main__":
