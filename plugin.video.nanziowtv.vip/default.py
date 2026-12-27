@@ -58,7 +58,36 @@ def _show_directory(section):
             if valid_http_url(media_url):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=media_url), item, False)
-        elif action == "settings":
+        elif action == "pvr_setup":
+        m3u_url = ADDON.getSetting("m3u_url").strip()
+        epg_url = ADDON.getSetting("epg_url").strip()
+        if not valid_http_url(m3u_url):
+            xbmcgui.Dialog().ok("NanziowTv-VIP", "Configura prima un URL M3U HTTP/HTTPS valido nelle impostazioni.")
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+            return
+        try:
+            pvr_addon = xbmcaddon.Addon("pvr.iptvsimple")
+        except Exception:
+            xbmcgui.Dialog().ok("NanziowTv-VIP", "IPTV Simple Client non è installato. Installalo dalla repository ufficiale Kodi e riprova.")
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+            return
+        if not xbmcgui.Dialog().yesno("NanziowTv-VIP", "Vuoi configurare PVR IPTV Simple Client con la playlist e l'EPG impostate? Il riavvio del PVR può interrompere la visione in corso."):
+            xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+            return
+        try:
+            pvr_addon.setSetting("m3uPathType", "1")
+            pvr_addon.setSetting("m3uUrl", m3u_url)
+            if epg_url and valid_http_url(epg_url):
+                pvr_addon.setSetting("epgUrl", epg_url)
+            xbmc.executebuiltin("StopPVRManager")
+            xbmc.sleep(1000)
+            xbmc.executebuiltin("StartPVRManager")
+            xbmcgui.Dialog().ok("NanziowTv-VIP", "Configurazione PVR salvata. Se i canali non compaiono subito, riavvia Kodi.")
+        except Exception as pvr_error:
+            xbmc.log("NanziowTv-VIP PVR setup error: %s" % pvr_error, xbmc.LOGERROR)
+            xbmcgui.Dialog().ok("NanziowTv-VIP", "Non è stato possibile configurare IPTV Simple Client. Controlla che l'add-on sia abilitato e riprova.")
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+    elif action == "settings":
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
         else:
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("message", text=entry.get("message", "Sezione in preparazione")), item, False)
