@@ -176,6 +176,10 @@
         {
           "label": "GESTISCI SORGENTI",
           "action": "settings"
+        },
+        {
+          "label": "CONFIGURA PVR IPTV SIMPLE",
+          "action": "pvr_setup"
         }
       ]
     },
