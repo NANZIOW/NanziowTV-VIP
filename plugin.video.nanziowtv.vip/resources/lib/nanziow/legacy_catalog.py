@@ -14,6 +14,11 @@ from urllib.parse import urlsplit
 MAX_CATALOG_BYTES = 2 * 1024 * 1024
 
 
+def _is_enabled(item):
+    value = item.get("enabled", True)
+    return value not in (False, 0, "0", "false", "False")
+
+
 def valid_url(value):
     value = (value or "").strip()
     if not value or any(ch in value for ch in "\r\n\t"):
@@ -67,7 +72,7 @@ def catalog_items(data, channel_index=None, source_url=None):
         if not isinstance(channels, list) or channel_index < 0 or channel_index >= len(channels):
             return []
         channel = channels[channel_index]
-        if not isinstance(channel, dict) or channel.get("enabled", True) is False:
+        if not isinstance(channel, dict) or not _is_enabled(channel):
             return []
         raw_items = channel.get("items", [])
         if not isinstance(raw_items, list):
@@ -88,7 +93,7 @@ def catalog_items(data, channel_index=None, source_url=None):
         return []
     output = []
     for raw in raw_items:
-        if not isinstance(raw, dict) or raw.get("enabled", True) is False:
+        if not isinstance(raw, dict) or not _is_enabled(raw):
             continue
         title = str(raw.get("title") or raw.get("name") or "Voce catalogo")
         title = title.replace("[B]", "").replace("[/B]", "").strip()
@@ -104,6 +109,10 @@ def catalog_items(data, channel_index=None, source_url=None):
                            "thumbnail": thumb, "fanart": fanart})
         elif isinstance(raw.get("items"), list):
             output.append({"label": title, "action": "legacy_inline", "items": raw["items"],
+                           "thumbnail": thumb, "fanart": fanart})
+        elif str(raw.get("myresolve", "")).startswith("showMsg@@"):
+            output.append({"label": title, "action": "message",
+                           "message": str(raw.get("myresolve")).split("@@", 1)[1],
                            "thumbnail": thumb, "fanart": fanart})
         elif raw.get("myresolve") or raw.get("magnet") or raw.get("acelocal") or raw.get("acehls") or raw.get("f4m") or raw.get("ffmpeg_link") or raw.get("mpd"):
             output.append({"label": title + " (resolver non importato)", "action": "message",
