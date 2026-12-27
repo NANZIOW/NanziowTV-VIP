@@ -37,8 +37,8 @@ jobs:
           python -m pip install --disable-pip-version-check cairosvg
           python - <<'PY'
           import cairosvg
-          cairosvg.svg2png(url="plugin.video.nanziow.vip/resources/media/icon.svg", write_to="plugin.video.nanziow.vip/resources/media/icon.png", output_width=512, output_height=512)
-          cairosvg.svg2png(url="plugin.video.nanziow.vip/resources/media/fanart.svg", write_to="plugin.video.nanziow.vip/resources/media/fanart.png", output_width=1280, output_height=720)
+          cairosvg.svg2png(url="plugin.video.nanziowtv.vip/resources/media/icon.svg", write_to="plugin.video.nanziowtv.vip/resources/media/icon.png", output_width=512, output_height=512)
+          cairosvg.svg2png(url="plugin.video.nanziowtv.vip/resources/media/fanart.svg", write_to="plugin.video.nanziowtv.vip/resources/media/fanart.png", output_width=1280, output_height=720)
           PY
       - name: Build Kodi ZIP
         run: |
