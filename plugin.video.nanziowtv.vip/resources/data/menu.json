@@ -110,6 +110,11 @@
       "id": "on_demand",
       "items": [
         {
+          "label": "CATALOGO ON DEMAND MANDRAKODI — LIVE",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/platin_url.txt"
+        },
+        {
           "label": "CATALOGO ON DEMAND CONDIVISO",
           "action": "catalog_setting",
           "setting": "ondemand_catalog_url",
@@ -138,6 +143,11 @@
     {
       "id": "radio",
       "items": [
+        {
+          "label": "RADIO MANDRAKODI — AGGIORNAMENTO LIVE",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/radio.json"
+        },
         {
           "label": "RADIO INTERNET",
           "action": "catalog_setting",
