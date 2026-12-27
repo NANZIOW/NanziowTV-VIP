@@ -52,7 +52,7 @@ def fetch_catalog(url):
     if not valid_url(url):
         raise ValueError("Configura un URL JSON HTTP/HTTPS valido")
     opener = urllib.request.build_opener(_SafeRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.3"})
     with opener.open(req, timeout=15) as response:
         if not valid_url(response.geturl()):
             raise ValueError("URL finale non valido")
@@ -80,7 +80,7 @@ def catalog_items(data, channel_index=None, source_url=None):
     elif isinstance(data.get("channels"), list):
         result = []
         for index, channel in enumerate(data["channels"]):
-            if not isinstance(channel, dict) or channel.get("enabled", True) is False:
+            if not isinstance(channel, dict) or not _is_enabled(channel):
                 continue
             title = str(channel.get("name") or channel.get("title") or ("Gruppo %d" % (index + 1)))
             result.append({"label": title, "action": "legacy_channel", "channel": index,
