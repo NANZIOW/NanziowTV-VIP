@@ -1,107 +1,52 @@
-# -*- coding: utf-8 -*-
-"""Menu and playlist helpers for NanziowTv-VIP."""
-import json
-import os
-import urllib.request
-from urllib.parse import urlsplit
-
-import xbmc
-import xbmcaddon
-import xbmcvfs
-
-ADDON = xbmcaddon.Addon()
-MAX_PLAYLIST_BYTES = 8 * 1024 * 1024
-
-
-def valid_http_url(value):
-    value = (value or "").strip()
-    if not value or any(ch in value for ch in "\r\n\t"):
-        return False
-    try:
-        parsed = urlsplit(value)
-        return parsed.scheme.lower() in ("http", "https") and bool(parsed.hostname) and parsed.username is None and parsed.password is None
-    except ValueError:
-        return False
-
-
-class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not valid_http_url(newurl):
-            raise ValueError("Reindirizzamento verso un indirizzo non HTTP/HTTPS")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def _read_playlist(url):
-    if not valid_http_url(url):
-        raise ValueError("Inserisci un URL HTTP o HTTPS valido")
-    opener = urllib.request.build_opener(SafeRedirectHandler())
-    request = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.2.0 Kodi M3U reader"})
-    with opener.open(request, timeout=15) as response:
-        if not valid_http_url(response.geturl()):
-            raise ValueError("Indirizzo finale non valido")
-        data = response.read(MAX_PLAYLIST_BYTES + 1)
-    if len(data) > MAX_PLAYLIST_BYTES:
-        raise ValueError("Playlist troppo grande (limite 8 MiB)")
-    return data.decode("utf-8-sig", errors="replace")
-
-
-def _parse_m3u(content):
-    channels, pending = [], None
-    for raw_line in content.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        if line.startswith("#EXTINF:"):
-            title = line.split(",", 1)[-1].strip() if "," in line else "Canale"
-            attrs = {}
-            for key in ("group-title", "tvg-name", "tvg-logo"):
-                marker = key + '="'
-                start = line.find(marker)
-                if start >= 0:
-                    start += len(marker)
-                    end = line.find('"', start)
-                    if end >= 0:
-                        attrs[key] = line[start:end]
-            pending = {"label": title or "Canale", "info": attrs}
-        elif line.startswith("#"):
-            continue
-        elif pending is not None:
-            if valid_http_url(line):
-                channels.append({"label": pending["label"], "url": line, "info": pending["info"]})
-            pending = None
-    return channels
-
-
-def _load_menu_config():
-    addon_path = xbmcvfs.translatePath(ADDON.getAddonInfo("path"))
-    menu_path = os.path.join(addon_path, "resources", "data", "menu.json")
-    with open(menu_path, "r", encoding="utf-8") as menu_file:
-        data = json.load(menu_file)
-    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
-        raise ValueError("Configurazione menu non valida")
-    return data
-
-
-def get_menu_items(section="home"):
-    for menu in _load_menu_config()["items"]:
-        if menu.get("id") == section:
-            return menu.get("items", [])
-    return []
-
-
-def get_playlist_items():
-    playlist_url = ADDON.getSetting("m3u_url").strip()
-    if not playlist_url:
-        return [{"label": "Configura prima una playlist M3U nelle impostazioni", "action": "settings"}]
-    try:
-        channels = _parse_m3u(_read_playlist(playlist_url))
-        if channels:
-            return [{"label": c["label"], "action": "play", "url": c["url"], "info": c.get("info", {})} for c in channels]
-        return [{"label": "La playlist non contiene canali HTTP/HTTPS validi", "action": "settings"}]
-    except Exception as exc:
-        xbmc.log("NanziowTv-VIP playlist error: %s" % exc, xbmc.LOGERROR)
-        return [{"label": "Impossibile leggere la playlist: controlla URL e connessione", "action": "settings"}]
-
-
-def get_directory_items(section="home"):
-    return get_playlist_items() if section == "live_channels" else get_menu_items(section)
+{
+  "schema_version": 1,
+  "view_mode": "55",
+  "items": [
+    {"id":"home","items":[
+      {"label":"SPORT","action":"folder","target":"sport"},
+      {"label":"LIVE","action":"folder","target":"live"},
+      {"label":"ON DEMAND","action":"folder","target":"on_demand"},
+      {"label":"RADIO","action":"folder","target":"radio"},
+      {"label":"VIP AREA","action":"folder","target":"vip"},
+      {"label":"HELP ME","action":"folder","target":"help"},
+      {"label":"IMPOSTAZIONI","action":"settings"}
+    ]},
+    {"id":"sport","items":[
+      {"label":"CERCA EVENTO","action":"message","message":"La ricerca eventi sarà collegata a un catalogo sportivo autorizzato."},
+      {"label":"LISTE EVENTI","action":"message","message":"Le liste eventi saranno disponibili quando configureremo una sorgente autorizzata."},
+      {"label":"EPG SOCCER","action":"message","message":"La guida EPG sportiva è predisposta per una futura sorgente configurabile."},
+      {"label":"LISTE CANALI","action":"folder","target":"live_channels"},
+      {"label":"ROJA TUBE","action":"message","message":"Sezione non collegata: non vengono riutilizzati server o link esterni MandraKodi."}
+    ]},
+    {"id":"live","items":[
+      {"label":"ITALIA DTT (EPG)","action":"message","message":"Configura una playlist M3U compatibile nelle impostazioni per aggiungere i canali."},
+      {"label":"ITALY REGIONALS","action":"message","message":"Sezione pronta per una sorgente regionale autorizzata."},
+      {"label":"ITALY SPORTS","action":"folder","target":"sport"},
+      {"label":"INTERNATIONALS","action":"message","message":"Sezione pronta per una playlist internazionale autorizzata."},
+      {"label":"SAMSUNG CHANNELS","action":"message","message":"Sezione pronta per una sorgente Samsung TV Plus autorizzata."},
+      {"label":"PLUTO TV","action":"message","message":"Sezione pronta per una sorgente Pluto TV ufficiale o autorizzata."},
+      {"label":"WORLD WEBCAM","action":"message","message":"Sezione pronta per webcam pubbliche e autorizzate."},
+      {"label":"NEWS","action":"message","message":"Sezione pronta per flussi news ufficiali."},
+      {"label":"PORTAL VPN","action":"message","message":"Nessuna VPN o applicazione esterna viene installata automaticamente."},
+      {"label":"LA MIA PLAYLIST M3U","action":"folder","target":"live_channels"}
+    ]},
+    {"id":"on_demand","items":[
+      {"label":"FILM","action":"message","message":"Catalogo Film non ancora collegato: aggiungeremo soltanto fonti autorizzate."},
+      {"label":"SERIE TV","action":"message","message":"Catalogo Serie TV non ancora collegato."},
+      {"label":"ANIME","action":"message","message":"Catalogo Anime non ancora collegato."},
+      {"label":"VIP TUBE","action":"message","message":"Sezione personale in preparazione."}
+    ]},
+    {"id":"radio","items":[
+      {"label":"RADIO INTERNET","action":"message","message":"La sezione Radio sarà attivata con playlist radio autorizzate."},
+      {"label":"CONFIGURA SORGENTI","action":"settings"}
+    ]},
+    {"id":"vip","items":[
+      {"label":"LE MIE PLAYLIST","action":"folder","target":"live_channels"},
+      {"label":"GESTISCI SORGENTI","action":"settings"}
+    ]},
+    {"id":"help","items":[
+      {"label":"CONFIGURAZIONE M3U","action":"settings"},
+      {"label":"INFORMAZIONI","action":"message","message":"NanziowTv-VIP è un progetto indipendente, con menu e codice propri. Usa soltanto sorgenti che sei autorizzato a utilizzare."}
+    ]}
+  ]
+}
