@@ -1,0 +1,106 @@
+name: Monitor MandraKodi updates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mandrakodi-upstream-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NanziowTv-VIP
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compare upstream revisions
+        id: compare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+
+          upstream = "mandrakodi/mandrakodi.github.io"
+          tracked = [
+              "launcher.py",
+              "myResolver.py",
+              "data/disclaimer.json",
+              "data/platin_url.txt",
+              "data/radio.json",
+              "data/cs_url.txt",
+              "data/taxi_url.txt",
+              "data/support.json",
+          ]
+          manifest_path = Path("docs/mandrakodi-upstream-state.json")
+          old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"files": {}}
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "NanziowTv-VIP-upstream-monitor"}
+          token = os.environ.get("GH_TOKEN", "")
+          if token:
+              headers["Authorization"] = "Bearer " + token
+          current = {}
+          changed = []
+          for path in tracked:
+              url = "https://api.github.com/repos/%s/commits?path=%s&per_page=1" % (upstream, path)
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.loads(response.read().decode("utf-8"))
+              sha = data[0]["sha"] if data else None
+              current[path] = sha
+              if sha and old.get("files", {}).get(path) != sha:
+                  changed.append(path)
+          manifest_path.parent.mkdir(parents=True, exist_ok=True)
+          manifest_path.write_text(json.dumps({"upstream": upstream, "files": current}, indent=2) + "\\n", encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("changed=" + ("true" if changed else "false") + "\\n")
+              output.write("files=" + (", ".join(changed) if changed else "none") + "\\n")
+          print("Changed upstream paths:", ", ".join(changed) if changed else "none")
+          PY
+
+      - name: Save checked upstream revisions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/mandrakodi-upstream-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Track latest checked MandraKodi revisions"
+            git push
+          fi
+
+      - name: Open review issue for upstream changes
+        if: steps.compare.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        env:
+          CHANGED_FILES: ${{ steps.compare.outputs.files }}
+        with:
+          script: |
+            const title = "Revisione aggiornamenti MandraKodi";
+            const { owner, repo } = context.repo;
+            const existing = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+            if (existing.data.some(issue => issue.title === title && !issue.pull_request)) {
+              core.info("An open upstream review issue already exists.");
+              return;
+            }
+            const files = process.env.CHANGED_FILES;
+            const body = [
+              "Il monitor automatico ha rilevato nuove revisioni nel repository MandraKodi.",
+              "",
+              "**Percorsi modificati:** " + files,
+              "",
+              "I cataloghi remoti pubblici vengono già letti all'apertura delle relative sezioni. Le modifiche a launcher.py e myResolver.py richiedono invece revisione delle differenze, verifica di licenza, compatibilità Kodi/Python, sicurezza e test prima di essere portate in NanziowTv-VIP.",
+              "",
+              "Questo controllo non esegue né installa codice remoto automaticamente. Dopo la revisione, le modifiche approvate possono essere integrate e pubblicate tramite la normale pipeline NanziowTv-VIP.",
+              "",
+              "Repository sorgente: https://github.com/mandrakodi/mandrakodi.github.io"
+            ].join("\n");
+            await github.rest.issues.create({ owner, repo, title, body });
