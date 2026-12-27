@@ -2,51 +2,200 @@
   "schema_version": 1,
   "view_mode": "55",
   "items": [
-    {"id":"home","items":[
-      {"label":"SPORT","action":"folder","target":"sport"},
-      {"label":"LIVE","action":"folder","target":"live"},
-      {"label":"ON DEMAND","action":"folder","target":"on_demand"},
-      {"label":"RADIO","action":"folder","target":"radio"},
-      {"label":"VIP AREA","action":"folder","target":"vip"},
-      {"label":"HELP ME","action":"folder","target":"help"},
-      {"label":"IMPOSTAZIONI","action":"settings"}
-    ]},
-    {"id":"sport","items":[
-      {"label":"CERCA EVENTO","action":"message","message":"La ricerca eventi sarà collegata a un catalogo sportivo autorizzato."},
-      {"label":"LISTE EVENTI","action":"message","message":"Le liste eventi saranno disponibili quando configureremo una sorgente autorizzata."},
-      {"label":"EPG SOCCER","action":"message","message":"La guida EPG sportiva è predisposta per una futura sorgente configurabile."},
-      {"label":"LISTE CANALI","action":"folder","target":"live_channels"},
-      {"label":"ROJA TUBE","action":"message","message":"Sezione non collegata: non vengono riutilizzati server o link esterni MandraKodi."}
-    ]},
-    {"id":"live","items":[
-      {"label":"ITALIA DTT (EPG)","action":"message","message":"Configura una playlist M3U compatibile nelle impostazioni per aggiungere i canali."},
-      {"label":"ITALY REGIONALS","action":"message","message":"Sezione pronta per una sorgente regionale autorizzata."},
-      {"label":"ITALY SPORTS","action":"folder","target":"sport"},
-      {"label":"INTERNATIONALS","action":"message","message":"Sezione pronta per una playlist internazionale autorizzata."},
-      {"label":"SAMSUNG CHANNELS","action":"message","message":"Sezione pronta per una sorgente Samsung TV Plus autorizzata."},
-      {"label":"PLUTO TV","action":"message","message":"Sezione pronta per una sorgente Pluto TV ufficiale o autorizzata."},
-      {"label":"WORLD WEBCAM","action":"message","message":"Sezione pronta per webcam pubbliche e autorizzate."},
-      {"label":"NEWS","action":"message","message":"Sezione pronta per flussi news ufficiali."},
-      {"label":"PORTAL VPN","action":"message","message":"Nessuna VPN o applicazione esterna viene installata automaticamente."},
-      {"label":"LA MIA PLAYLIST M3U","action":"folder","target":"live_channels"}
-    ]},
-    {"id":"on_demand","items":[
-      {"label":"FILM","action":"message","message":"Catalogo Film non ancora collegato: aggiungeremo soltanto fonti autorizzate."},
-      {"label":"SERIE TV","action":"message","message":"Catalogo Serie TV non ancora collegato."},
-      {"label":"ANIME","action":"message","message":"Catalogo Anime non ancora collegato."},
-      {"label":"VIP TUBE","action":"message","message":"Sezione personale in preparazione."}
-    ]},
-    {"id":"radio","items":[
-      {"label":"RADIO INTERNET","action":"message","message":"La sezione Radio sarà attivata con playlist radio autorizzate."},
-      {"label":"CONFIGURA SORGENTI","action":"settings"}
-    ]},
-    {"id":"vip","items":[
-      {"label":"LE MIE PLAYLIST","action":"folder","target":"live_channels"},
-      {"label":"GESTISCI SORGENTI","action":"settings"}
-    ]},
-    {"id":"help","items":[
-      {"label":"CONFIGURAZIONE M3U","action":"settings"},
-      {"label":"INFORMAZIONI","action":"message","message":"NanziowTv-VIP è un progetto indipendente, con menu e codice propri. Usa soltanto sorgenti che sei autorizzato a utilizzare."}
-    ]}
+    {
+      "id": "home",
+      "items": [
+        {
+          "label": "SPORT",
+          "action": "folder",
+          "target": "sport"
+        },
+        {
+          "label": "LIVE",
+          "action": "folder",
+          "target": "live"
+        },
+        {
+          "label": "ON DEMAND",
+          "action": "folder",
+          "target": "on_demand"
+        },
+        {
+          "label": "RADIO",
+          "action": "folder",
+          "target": "radio"
+        },
+        {
+          "label": "VIP AREA",
+          "action": "folder",
+          "target": "vip"
+        },
+        {
+          "label": "HELP ME",
+          "action": "folder",
+          "target": "help"
+        },
+        {
+          "label": "IMPOSTAZIONI",
+          "action": "settings"
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "items": [
+        {
+          "label": "CERCA EVENTO",
+          "action": "message",
+          "message": "La ricerca eventi sarà collegata a un catalogo sportivo autorizzato."
+        },
+        {
+          "label": "LISTE EVENTI",
+          "action": "message",
+          "message": "Le liste eventi saranno disponibili quando configureremo una sorgente autorizzata."
+        },
+        {
+          "label": "EPG SOCCER",
+          "action": "message",
+          "message": "La guida EPG sportiva è predisposta per una futura sorgente configurabile."
+        },
+        {
+          "label": "LISTE CANALI",
+          "action": "folder",
+          "target": "live_channels"
+        },
+        {
+          "label": "ROJA TUBE",
+          "action": "message",
+          "message": "Sezione non collegata: non vengono riutilizzati server o link esterni MandraKodi."
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "items": [
+        {
+          "label": "ITALIA DTT (EPG)",
+          "action": "message",
+          "message": "Configura una playlist M3U compatibile nelle impostazioni per aggiungere i canali."
+        },
+        {
+          "label": "ITALY REGIONALS",
+          "action": "message",
+          "message": "Sezione pronta per una sorgente regionale autorizzata."
+        },
+        {
+          "label": "ITALY SPORTS",
+          "action": "folder",
+          "target": "sport"
+        },
+        {
+          "label": "INTERNATIONALS",
+          "action": "message",
+          "message": "Sezione pronta per una playlist internazionale autorizzata."
+        },
+        {
+          "label": "SAMSUNG CHANNELS",
+          "action": "message",
+          "message": "Sezione pronta per una sorgente Samsung TV Plus autorizzata."
+        },
+        {
+          "label": "PLUTO TV",
+          "action": "message",
+          "message": "Sezione pronta per una sorgente Pluto TV ufficiale o autorizzata."
+        },
+        {
+          "label": "WORLD WEBCAM",
+          "action": "message",
+          "message": "Sezione pronta per webcam pubbliche e autorizzate."
+        },
+        {
+          "label": "NEWS",
+          "action": "message",
+          "message": "Sezione pronta per flussi news ufficiali."
+        },
+        {
+          "label": "PORTAL VPN",
+          "action": "message",
+          "message": "Nessuna VPN o applicazione esterna viene installata automaticamente."
+        },
+        {
+          "label": "LA MIA PLAYLIST M3U",
+          "action": "folder",
+          "target": "live_channels"
+        }
+      ]
+    },
+    {
+      "id": "on_demand",
+      "items": [
+        {
+          "label": "FILM",
+          "action": "message",
+          "message": "Catalogo Film non ancora collegato: aggiungeremo soltanto fonti autorizzate."
+        },
+        {
+          "label": "SERIE TV",
+          "action": "message",
+          "message": "Catalogo Serie TV non ancora collegato."
+        },
+        {
+          "label": "ANIME",
+          "action": "message",
+          "message": "Catalogo Anime non ancora collegato."
+        },
+        {
+          "label": "VIP TUBE",
+          "action": "message",
+          "message": "Sezione personale in preparazione."
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "items": [
+        {
+          "label": "RADIO INTERNET",
+          "action": "message",
+          "message": "La sezione Radio sarà attivata con playlist radio autorizzate."
+        },
+        {
+          "label": "CONFIGURA SORGENTI",
+          "action": "settings"
+        }
+      ]
+    },
+    {
+      "id": "vip",
+      "items": [
+        {
+          "label": "LE MIE PLAYLIST",
+          "action": "folder",
+          "target": "live_channels"
+        },
+        {
+          "label": "GESTISCI SORGENTI",
+          "action": "settings"
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "items": [
+        {
+          "label": "CATALOGO JSON COMPATIBILE",
+          "action": "legacy"
+        },
+        {
+          "label": "CONFIGURAZIONE M3U",
+          "action": "settings"
+        },
+        {
+          "label": "INFORMAZIONI",
+          "action": "message",
+          "message": "NanziowTv-VIP è un progetto indipendente, con menu e codice propri. Usa soltanto sorgenti che sei autorizzato a utilizzare."
+        }
+      ]
+    }
   ]
 }
