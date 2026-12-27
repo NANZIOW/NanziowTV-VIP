@@ -175,8 +175,11 @@
         },
         {
           "label": "PREFERITI",
-          "action": "message",
-          "message": "La gestione preferiti sarà aggiunta in un aggiornamento successivo."
+          "action": "favorites"
+        },
+        {
+          "label": "CRONOLOGIA RIPRODUZIONI",
+          "action": "history"
         }
       ]
     },
