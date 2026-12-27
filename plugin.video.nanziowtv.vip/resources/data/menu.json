@@ -6,6 +6,11 @@
       "id": "home",
       "items": [
         {
+          "label": "MENU ORIGINALE MANDRAKODI — AGGIORNAMENTO LIVE",
+          "action": "legacy",
+          "url": "https://raw.githubusercontent.com/mandrakodi/mandrakodi.github.io/main/data/disclaimer.json"
+        },
+        {
           "label": "SPORT",
           "action": "folder",
           "target": "sport"
