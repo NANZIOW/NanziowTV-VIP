@@ -2,7 +2,7 @@
 
 Addon Kodi indipendente — ID: `plugin.video.nanziowtv.vip`.
 
-## Versione 0.4.1
+## Versione 0.4.2
 Menu multisezione configurabile, cataloghi JSON per categoria, playlist M3U, EPG XMLTV, radio JSON, resolver locale per URL diretti HTTP/HTTPS, preferiti e cronologia riproduzioni salvati sul dispositivo Kodi.
 
 ## Funzioni
