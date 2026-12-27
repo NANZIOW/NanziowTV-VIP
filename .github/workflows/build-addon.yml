@@ -6,6 +6,9 @@ on:
     paths:
       - "plugin.video.nanziowtv.vip/**"
       - ".github/workflows/build-addon.yml"
+      - "tests/**"
+      - "docs/**"
+      - "README.md"
 permissions:
   contents: read
 jobs:
