@@ -52,7 +52,7 @@ def fetch_catalog(url):
     if not valid_url(url):
         raise ValueError("Configura un URL JSON HTTP/HTTPS valido")
     opener = urllib.request.build_opener(_SafeRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.4.1"})
     with opener.open(req, timeout=15) as response:
         if not valid_url(response.geturl()):
             raise ValueError("URL finale non valido")
