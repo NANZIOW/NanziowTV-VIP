@@ -56,8 +56,8 @@
         },
         {
           "label": "EPG SOCCER",
-          "action": "message",
-          "message": "La guida EPG sportiva è predisposta per una futura sorgente configurabile."
+          "action": "folder",
+          "target": "live_channels"
         },
         {
           "label": "LISTE CANALI",
@@ -76,8 +76,8 @@
       "items": [
         {
           "label": "ITALIA DTT (EPG)",
-          "action": "message",
-          "message": "Configura una playlist M3U compatibile nelle impostazioni per aggiungere i canali."
+          "action": "folder",
+          "target": "live_channels"
         },
         {
           "label": "ITALY REGIONALS",
@@ -156,8 +156,8 @@
       "items": [
         {
           "label": "RADIO INTERNET",
-          "action": "message",
-          "message": "La sezione Radio sarà attivata con playlist radio autorizzate."
+          "action": "folder",
+          "target": "live_channels"
         },
         {
           "label": "CONFIGURA SORGENTI",
