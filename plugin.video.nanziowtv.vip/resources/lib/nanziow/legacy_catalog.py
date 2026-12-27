@@ -67,6 +67,25 @@ def fetch_catalog(url):
 
 def catalog_items(data, channel_index=None, source_url=None):
     """Translate legacy JSON items and channel groups to Nanziow records."""
+    # MandraKodi radio.json: arrays grouped by region, with StreamUrl entries.
+    radio_groups = data.get("radio")
+    if channel_index is None and isinstance(radio_groups, list):
+        output = []
+        for group in radio_groups:
+            entries = group if isinstance(group, list) else [group]
+            for station in entries:
+                if not isinstance(station, dict):
+                    continue
+                stream = station.get("StreamUrl") or station.get("url")
+                if not valid_url(stream):
+                    continue
+                name = str(station.get("Name") or station.get("name") or "Radio")
+                region = str(station.get("GroupName") or station.get("GroupId") or "")
+                label = name + ((" — " + region) if region else "")
+                output.append({"label": label, "action": "legacy_play", "url": stream,
+                               "thumbnail": station.get("TvgLogo") or station.get("image", ""),
+                               "fanart": ""})
+        return output
     if channel_index is not None:
         channels = data.get("channels")
         if not isinstance(channels, list) or channel_index < 0 or channel_index >= len(channels):
