@@ -6,9 +6,9 @@ Analisi basata sui file pubblici di `mandrakodi/mandrakodi.github.io` letti il 2
 
 | Area MandraKodi | Punti d'ingresso individuati | Stato NanziowTv-VIP |
 |---|---|---|
-| Menu JSON dinamico | `getSource`, `getExternalJson`, `jsonToItems` | Prima compatibilità in `legacy_catalog.py`: legge JSON configurabile, naviga cartelle e riproduce URL HTTP(S) diretti |
+| Menu JSON dinamico | `getSource`, `getExternalJson`, `jsonToItems` | Compatibilità `legacy_catalog.py`: catalogo MandraKodi pubblico preconfigurato, cartelle remote, messaggi `showMsg@@`, gruppi `channels` e link HTTP(S) diretti |
 | Canali IPTV | `jsonToChannels`, `channelToItems`, `m3u2json` | Playlist M3U HTTP(S) già supportata dal core Nanziow |
-| EPG / PVR | `getPvr`, `setPvr`, `epgInfo` nel resolver | Da implementare con sorgenti XMLTV/M3U autorizzate |
+| EPG / PVR | `getPvr`, `setPvr`, `epgInfo` nel resolver | XMLTV now/next disponibile per M3U con `tvg-id`; configurazione PVR IPTV Simple ancora da implementare in modo opt-in |
 | Ricerca | `aceSearch`, `bing`, `imdb`, `imdbList` | Da implementare con API e cataloghi autorizzati |
 | Sport / eventi / replay | `createSportMenu`, `daddyLiveMenu`, `sportsonlineMenu`, `tennisReplayMenu`, `ppvMenu`, funzioni replay per NFL/UFC/MLB/NBA/F1 | Da implementare solo con feed e diritti di distribuzione verificabili |
 | Film / serie / anime | `cb01`, `toonIta`, `vixsrc`, `get_tmdb_video`, `get_tmdb_episode_video`, `scws` e funzioni correlate | Da implementare tramite cataloghi/API legittimi; nessun bypass DRM |
@@ -37,7 +37,7 @@ La compatibilità JSON non equivale ancora alla parità funzionale completa. Mol
 
 ## Prossime aree di lavoro
 
-1. Mappare e portare il formato `channels` e le playlist M3U/EPG in modo completo.
+1. Completare il supporto ai sotto-menu JSON annidati e ai formati `channels` più complessi; ampliare la guida EPG a programmi futuri e dettagli canale.
 2. Ricostruire i menu sportivi e i cataloghi on-demand usando API/feed autorizzati.
 3. Aggiungere profili player esterni per Android/Windows/Kodi e verificare ogni piattaforma.
 4. Completare strumenti, preferiti, cronologia e diagnostica senza raccolta occulta di dati.
