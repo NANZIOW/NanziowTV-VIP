@@ -47,6 +47,20 @@ class LegacyCatalogTests(unittest.TestCase):
         channels = legacy.catalog_items(data, channel_index=1)
         self.assertEqual(channels[0]["action"], "legacy_play")
 
+    def test_mandrakodi_radio_json(self):
+        data = {"radio": [[
+            {"Name": "Radio Uno", "GroupName": "Lombardia",
+             "StreamUrl": "https://radio.example/stream.mp3",
+             "TvgLogo": "https://radio.example/logo.png"},
+            {"Name": "Invalid", "GroupName": "Lombardia",
+             "StreamUrl": "file:///etc/passwd"}
+        ]]}
+        items = legacy.catalog_items(data)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["label"], "Radio Uno — Lombardia")
+        self.assertEqual(items[0]["action"], "legacy_play")
+        self.assertEqual(items[0]["url"], "https://radio.example/stream.mp3")
+
     def test_nested_inline_items(self):
         data = {"items": [{"title": "Nested", "items": [
             {"title": "Video", "link": "https://example.com/video.mp4"}
