@@ -20,7 +20,7 @@ class ResolverTests(unittest.TestCase):
                     resolver.resolve_media_url(value)
 
     def test_rejects_credentials_and_control_chars(self):
-        for value in ("https://user:pass@example.com/video", "https://example.com/a\\nInjected: yes"):
+        for value in ("https://user:pass@example.com/video", "https://example.com/a\nInjected: yes"):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):
                     resolver.resolve_media_url(value)
