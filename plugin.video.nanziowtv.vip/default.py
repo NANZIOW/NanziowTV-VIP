@@ -50,7 +50,8 @@ def _show_directory(section):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url), item, False)
         elif action == "legacy":
-            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder"), item, True)
+            catalog_url = entry.get("url", "")
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=catalog_url), item, True)
         elif action == "legacy_folder":
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", "")), item, True)
         elif action == "legacy_play":
