@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <settings version="1">
   <category label="Sorgenti">
+    <setting id="legacy_catalog_url" type="text" label="URL catalogo JSON compatibile (facoltativo)" default="" />
     <setting id="m3u_url" type="text" label="URL playlist M3U (HTTP/HTTPS)" default="" />
   </category>
   <category label="Generale">
