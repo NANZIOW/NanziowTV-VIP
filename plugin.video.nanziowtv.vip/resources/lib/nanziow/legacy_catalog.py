@@ -5,6 +5,7 @@ This module intentionally supports ordinary HTTP(S) catalogs and media URLs only
 It does not execute remote Python, resolve DRM-protected streams, or invoke private
 MandraKodi account endpoints.
 """
+import ipaddress
 import json
 import urllib.request
 from urllib.parse import urlsplit
@@ -19,7 +20,18 @@ def valid_url(value):
         return False
     try:
         p = urlsplit(value)
-        return p.scheme.lower() in ("http", "https") and bool(p.hostname) and p.username is None and p.password is None
+        host = (p.hostname or "").lower().rstrip(".")
+        if p.scheme.lower() not in ("http", "https") or not host or p.username is not None or p.password is not None:
+            return False
+        if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+            return False
+        try:
+            address = ipaddress.ip_address(host)
+            if not address.is_global:
+                return False
+        except ValueError:
+            pass
+        return True
     except ValueError:
         return False
 
@@ -35,7 +47,7 @@ def fetch_catalog(url):
     if not valid_url(url):
         raise ValueError("Configura un URL JSON HTTP/HTTPS valido")
     opener = urllib.request.build_opener(_SafeRedirect())
-    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "NanziowTv-VIP/0.3.1"})
     with opener.open(req, timeout=15) as response:
         if not valid_url(response.geturl()):
             raise ValueError("URL finale non valido")
