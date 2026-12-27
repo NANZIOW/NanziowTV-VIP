@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import base64
 import json
+import os
 import sys
 from urllib.parse import parse_qs, urlencode
 
@@ -8,14 +9,48 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 import xbmcaddon
+import xbmcvfs
 
 from resources.lib.nanziow.core import get_directory_items, get_legacy_catalog_items, valid_http_url
 from resources.lib.nanziow.legacy_catalog import catalog_items
 from resources.lib.nanziow.resolver import resolve_media_url
+from resources.lib.nanziow import library
 
 HANDLE = int(sys.argv[1])
 ADDON_ID = "plugin.video.nanziowtv.vip"
 ADDON = xbmcaddon.Addon(ADDON_ID)
+
+
+def _library_file(name):
+    profile = xbmcvfs.translatePath(ADDON.getAddonInfo("profile"))
+    if not os.path.isdir(profile):
+        os.makedirs(profile)
+    return os.path.join(profile, name)
+
+
+def _add_media_context(item, title, url):
+    favorite = library.is_favorite(_library_file("favorites.json"), url)
+    label = "Rimuovi dai preferiti" if favorite else "Aggiungi ai preferiti"
+    command_url = _plugin_url("toggle_favorite", title=title, url=url)
+    item.addContextMenuItems([(label, "RunPlugin(%s)" % command_url)])
+
+
+def _show_saved_items(kind):
+    path = _library_file("favorites.json" if kind == "favorites" else "history.json")
+    entries = library.list_favorites(path)
+    xbmcplugin.setContent(HANDLE, "videos")
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        url = entry.get("url", "")
+        title = entry.get("title", "Contenuto")
+        if not valid_http_url(url):
+            continue
+        item = xbmcgui.ListItem(label=title)
+        item.setProperty("IsPlayable", "true")
+        _add_media_context(item, title, url)
+        xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=url, title=title), item, False)
+    xbmcplugin.endOfDirectory(HANDLE, cacheToDisc=False)
 
 
 def _params():
@@ -49,7 +84,8 @@ def _show_directory(section):
             media_url = entry.get("url", "")
             if valid_http_url(media_url):
                 item.setProperty("IsPlayable", "true")
-                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url), item, False)
+                _add_media_context(item, label, media_url)
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("play", url=media_url, title=label), item, False)
         elif action == "catalog_setting":
             setting_id = entry.get("setting", "")
             catalog_url = ADDON.getSetting(setting_id).strip() if setting_id else ""
@@ -67,6 +103,10 @@ def _show_directory(section):
             if valid_http_url(media_url):
                 item.setProperty("IsPlayable", "true")
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=media_url), item, False)
+        elif action == "favorites":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("favorites"), item, True)
+        elif action == "history":
+            xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("history"), item, True)
         elif action == "settings":
             xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
         elif action == "pvr_setup":
@@ -123,6 +163,7 @@ def main():
         except ValueError:
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
+        library.add_history(_library_file("history.json"), params.get("title", "Contenuto"), media_url)
         play_item = xbmcgui.ListItem(path=media_url)
         play_item.setProperty("IsPlayable", "true")
         xbmcplugin.setResolvedUrl(HANDLE, True, play_item)
@@ -168,7 +209,8 @@ def main():
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_folder", url=entry.get("url", ""), channel=entry.get("channel", 0)), item, True)
             elif action2 == "legacy_play" and valid_http_url(entry.get("url", "")):
                 item.setProperty("IsPlayable", "true")
-                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=entry.get("url", "")), item, False)
+                _add_media_context(item, label, entry.get("url", ""))
+                xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("legacy_play", url=entry.get("url", ""), title=label), item, False)
             elif action2 == "settings":
                 xbmcplugin.addDirectoryItem(HANDLE, _plugin_url("settings"), item, False)
             else:
@@ -184,7 +226,20 @@ def main():
         except ValueError:
             xbmcplugin.setResolvedUrl(HANDLE, False, xbmcgui.ListItem())
             return
+        library.add_history(_library_file("history.json"), params.get("title", "Contenuto"), media_url)
         xbmcplugin.setResolvedUrl(HANDLE, True, xbmcgui.ListItem(path=media_url))
+    elif action == "toggle_favorite":
+        media_url = params.get("url", "")
+        title = params.get("title", "Contenuto")
+        if valid_http_url(media_url):
+            added = library.toggle_favorite(_library_file("favorites.json"), title, media_url)
+            xbmcgui.Dialog().notification("NanziowTv-VIP", "Aggiunto ai preferiti" if added else "Rimosso dai preferiti")
+        xbmc.executebuiltin("Container.Refresh")
+        xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
+    elif action == "favorites":
+        _show_saved_items("favorites")
+    elif action == "history":
+        _show_saved_items("history")
     elif action == "pvr_setup":
         _configure_pvr()
         xbmcplugin.endOfDirectory(HANDLE, succeeded=True, cacheToDisc=False)
