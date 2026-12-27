@@ -27,6 +27,8 @@ jobs:
           pathlib.Path("addon-version.txt").write_text(version, encoding="utf-8")
           print(f"Manifest, settings, menu and Python syntax: OK (version {version})")
           PY
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Build Kodi ZIP
         run: |
           VERSION="$(cat addon-version.txt)"
