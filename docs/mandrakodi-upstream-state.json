@@ -1,4 +1,13 @@
 {
   "upstream": "mandrakodi/mandrakodi.github.io",
-  "files": {}
+  "files": {
+    "launcher.py": "7d0791f1f4455b0ce68ae6416734a54f86d309b5",
+    "myResolver.py": "5397029f9519b640472194a238918bb6bcf7e71b",
+    "data/disclaimer.json": "f91089a57036ff264db03299dd7e0bb88569482c",
+    "data/platin_url.txt": "f78d6dd3ec54c208e091e20797d8d356d3d34574",
+    "data/radio.json": "a3dc558578c905a3e490e76f1212cd4e31f1cae0",
+    "data/cs_url.txt": "17da1a5beecd66639a4a54ac4d9b53feec8a7c95",
+    "data/taxi_url.txt": "89482a41163ead411ee1e85a75718de83e31c10b",
+    "data/support.json": "7178d5e5b2f751c727cbb477d6d4867024828dfb"
+  }
 }
